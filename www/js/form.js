@@ -652,10 +652,10 @@ app.form = (function (thisModule) {
 
   /* spinner */
   function startSpinner () {
-    $('#getCurrentAddresBtn').removeClass('btn btn-primary').addClass('spinner-border text-primary')
+    $('#getCurrentAddresBtn').prop('disabled', true).find('i').addClass('fa-spin')
   }
   function stopSpinner () {
-    $('#getCurrentAddresBtn').removeClass('spinner-border text-primary').addClass('btn btn-primary')
+    $('#getCurrentAddresBtn').prop('disabled', false).find('i').removeClass('fa-spin')
   }
 
   thisModule.init = init

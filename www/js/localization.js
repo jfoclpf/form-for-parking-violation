@@ -60,6 +60,7 @@ app.localization = (function (thisModule) {
     if (error) {
       console.error(`code: ${error.code}; message: ${error.message}`)
     }
+    app.form.stopSpinner()
 
     $.jAlert({
       title: 'Erro na obtenção do local da ocorrência!',
