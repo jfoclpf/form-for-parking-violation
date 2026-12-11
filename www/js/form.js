@@ -1,7 +1,7 @@
 /* eslint camelcase: off */
 /* eslint prefer-regex-literals: off */
 
-/* global app, cordova, $, CAR_LIST, DEBUG, CARROS_MATRICULAS_API */
+/* global app, $, CAR_LIST, DEBUG, CARROS_MATRICULAS_API */
 
 app.form = (function (thisModule) {
   // JSON data from file js/json/municipalities.json
@@ -12,11 +12,11 @@ app.form = (function (thisModule) {
       $('#plate').removeClass('mandatory')
       $('#plateDiv').remove()
     } else {
-      $('#plate').bind('input', plateOnInput)
+      $('#plate').on('input', plateOnInput)
     }
 
     // preload prepositions of municípios: "de", "do" or "da" for each municipality
-    app.file.getFileContent(cordova.file.applicationDirectory + 'www/json/municipalities.json', 'text', function (err, res) {
+    app.file.getFileContent(app.file.getAppFileUrl('json/municipalities.json'), 'text', function (err, res) {
       if (err) {
         console.error(err)
       } else {
@@ -218,13 +218,11 @@ app.form = (function (thisModule) {
 
   /* ************** GENERAL FORM HANDLERS ******************* */
   // removes leading and trailing spaces on every text field "on focus out"
-  $(':text').each(function (index) {
-    $(this).focusout(function () {
-      let text = $(this).val()
-      text = $.trim(text)
-      text = text.replace(/\s\s+/g, ' ') // removes consecutive spaces in-between
-      $(this).val(text)
-    })
+  $('input[type=text]').on('focusout', function () {
+    const text = $(this).val()
+      .trim()
+      .replace(/\s\s+/g, ' ') // removes consecutive spaces in-between
+    $(this).val(text)
   })
 
   /* *************************************************************************** */
@@ -250,15 +248,15 @@ app.form = (function (thisModule) {
       content: '<b>Método de obtenção da foto:</b>',
       btns: [
         {
-          text: '<i class="fa fa-camera" aria-hidden="true"></i>',
+          text: '<i class="fa-solid fa-camera" aria-hidden="true"></i>',
           theme: 'green',
-          class: 'ja_button_with_icon',
+          class: 'ja_btn ja_btn_green ja_button_with_icon',
           onClick: function () { app.photos.getPhoto(num, 'camera', callback) }
         },
         {
-          text: '<i class="fa fa-folder" aria-hidden="true"></i>',
+          text: '<i class="fa-solid fa-folder" aria-hidden="true"></i>',
           theme: 'green',
-          class: 'ja_button_with_icon',
+          class: 'ja_btn ja_btn_green ja_button_with_icon',
           onClick: function () { app.photos.getPhoto(num, 'library', callback) }
         }
       ]
@@ -280,14 +278,14 @@ app.form = (function (thisModule) {
     app.photos.removeImage(num)
 
     $(this).hide()
-    $('#addImg_' + num).html('<i class="fa fa-plus"></i>')
+    $('#addImg_' + num).html('<i class="fa-solid fa-plus"></i>')
 
     updateImgContainers()
   })
 
   function displayImage (imgUri, imgNmbr) {
     // show button to edit/add photo and button to remove photo
-    $('#addImg_' + imgNmbr.toString()).html('<i class="fa fa-edit"></i>')
+    $('#addImg_' + imgNmbr.toString()).html('<i class="fa-solid fa-pen-to-square"></i>')
     $('#remImg_' + imgNmbr.toString()).show()
 
     const imgId = 'myImg_' + imgNmbr.toString()
@@ -326,7 +324,7 @@ app.form = (function (thisModule) {
 
   /* ********************************************************************** */
   /* *********************** VEHICLE PLATE ******************************** */
-  $('#free_plate').change(function () {
+  $('#free_plate').on('change', function () {
     if (this.checked) {
       setAnyPlateFormat()
     } else {
@@ -361,7 +359,7 @@ app.form = (function (thisModule) {
       if (value.length < 8) { // length of XX-XX-XX
         return value.toUpperCase().replace(/\W/gi, '').replace(/(.{2})/g, '$1\u2013')
       } else {
-        return value.toUpperCase().substr(0, 7) + value.toUpperCase().substr(7, 8).replace(/\W/gi, '')
+        return value.toUpperCase().slice(0, 7) + value.toUpperCase().slice(7, 15).replace(/\W/gi, '')
       }
     })
     if (!isCarPlateOK()) {
@@ -392,7 +390,15 @@ app.form = (function (thisModule) {
   let requestGoingOn = false // to avoid parallel requests
 
   function fillCarMakeAndModelFromPlate (_plate) {
-    if (!CARROS_MATRICULAS_API) {
+    // CARROS_MATRICULAS_API is defined in credentials.js, which is not available in every build
+    if (typeof CARROS_MATRICULAS_API === 'undefined' || !CARROS_MATRICULAS_API) {
+      return
+    }
+
+    // replace all longdashes by normal dashes for the API
+    const plate = _plate.replace(/\u2013/g, '-')
+
+    if (plate === '00-XX-00') { // used in general debug
       return
     }
 
@@ -401,13 +407,6 @@ app.form = (function (thisModule) {
       return
     } else {
       requestGoingOn = true
-    }
-
-    // replace all longdashes by normal dashes for the API
-    const plate = _plate.replace(/\u2013/g, '-')
-
-    if (plate === '00-XX-00') { // used in general debug
-      return
     }
 
     if (storedRequestedCarInfo && plate === storedRequestedCarInfo.license_plate) {
@@ -653,10 +652,10 @@ app.form = (function (thisModule) {
 
   /* spinner */
   function startSpinner () {
-    $('#getCurrentAddresBtn').removeClass('btn btn-primary').addClass('spinner-border text-primary')
+    $('#getCurrentAddresBtn').prop('disabled', true).find('i').addClass('fa-spin')
   }
   function stopSpinner () {
-    $('#getCurrentAddresBtn').removeClass('spinner-border text-primary').addClass('btn btn-primary')
+    $('#getCurrentAddresBtn').prop('disabled', false).find('i').removeClass('fa-spin')
   }
 
   thisModule.init = init

@@ -34,7 +34,7 @@ app.sidebar = (function (thisModule) {
     }
 
     // opens http links with system browser
-    $('a[href]').click(function (event) {
+    $('a[href]').on('click', function (event) {
       const href = $(this).attr('href')
       if (href.startsWith('https://') || href.startsWith('http://')) {
         event.preventDefault()

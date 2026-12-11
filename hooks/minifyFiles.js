@@ -1,186 +1,95 @@
-/* NodeJS script that minifies files stored in pltaforms/ after cordova prepare, and for every added platform
+/* NodeJS script that minifies files stored in platforms/ after cordova prepare, and for every added platform
    It minifies all js, css and html files that will be compiled to build apk or aab file.
-   This script is asynchronous for every file in any platform, to improve performance.
+   Files are processed in parallel for every platform, to improve performance.
 */
 
 // node/npm includes
 const fs = require('fs')
 const path = require('path')
-const async = require('async')
-const walk = require('walk')
 
 // minification tools
-const UglifyJS = require('uglify-es')
+const { minify: minifyJS } = require('terser')
 const uglifycss = require('uglifycss')
-const minifyHTML = require('html-minifier').minify
+const { minify: minifyHTML } = require('html-minifier-terser')
 
 const twoSpaces = '  '
 
-module.exports = function (context) {
+module.exports = async function (context) {
   // do not minify in debug mode
   if (context.opts.options.debug) {
     return
   }
 
   console.log(`${context.hook} : ${path.relative(context.opts.projectRoot, context.scriptLocation)}`)
-  const projectRoot = context.opts.projectRoot
 
-  const platforms = []
-  for (let i = 0; i < context.opts.platforms.length; i++) {
-    const platform = { name: context.opts.platforms[i], path: context.opts.paths[i] }
-    platforms.push(platform)
-  }
+  const platforms = context.opts.platforms.map((name, i) => ({ name, path: context.opts.paths[i] }))
 
-  return new Promise((resolve, reject) => {
-    async.each(platforms, function (platform, callback) {
-      console.log(`${twoSpaces}Minifying html/css/js files for ${platform.name} at ${path.relative(projectRoot, platform.path)}`)
-      processAllFilesForOnePlatform(platform, callback)
-    }, function (err) {
-      if (err) {
-        console.error(Error(err))
-        reject(Error(err))
-      } else {
-        console.log(`${twoSpaces}All files for all platforms have been minified successfully`)
-        resolve()
-      }
-    })
-  })
+  await Promise.all(platforms.map(async (platform) => {
+    console.log(`${twoSpaces}Minifying html/css/js files for ${platform.name} at ${path.relative(context.opts.projectRoot, platform.path)}`)
+    await Promise.all([
+      processJSFiles(platform),
+      processCSSFiles(platform),
+      processHTMLFiles(platform)
+    ])
+    console.log(`${twoSpaces + twoSpaces}All files minified successfully for ${platform.name}`)
+  }))
+
+  console.log(`${twoSpaces}All files for all platforms have been minified successfully`)
 }
 
-function processAllFilesForOnePlatform (platform, mainCallback) {
-  async.parallel([
-    (localCallback) => {
-      processJSfiles(platform, localCallback)
-    },
-    (localCallback) => {
-      processCSSFiles(platform, localCallback)
-    },
-    (localCallback) => {
-      processHTMLfiles(platform, localCallback)
-    }],
-  function (err, results) {
-    if (err) {
-      console.error(Error(('\nError minifying file.\n' + err.message)), err)
-      mainCallback(new Error(err))
-    } else {
-      console.log(`${twoSpaces + twoSpaces}All files minified successfully for ${platform.name}`)
-      mainCallback()
+// returns the full paths of all files inside dir (recursively) for which filter(fileName) is true
+function listFiles (dir, filter) {
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter(dirent => dirent.isFile() && filter(dirent.name))
+    .map(dirent => path.join(dirent.parentPath, dirent.name))
+}
+
+async function minifyFilesInPlace (platform, files, minifier) {
+  await Promise.all(files.map(async (filename) => {
+    const relativeName = path.relative(platform.path, filename)
+    const code = fs.readFileSync(filename, 'utf8')
+    let result
+    try {
+      result = await minifier(code)
+    } catch (err) {
+      throw Error(`Error minifying file ${relativeName}: ${err.message}`)
     }
-  }
-  )
-}
-
-function processJSfiles (platform, callback) {
-  const wwwDistDir = platform.path
-  const walker = walk.walk(path.join(wwwDistDir, 'js'))
-
-  walker.on('file', function (root, fileStats, next) {
-    const filename = path.join(root, fileStats.name)
-
-    // gets file extension
-    if (getFileExtension(filename) === 'js' && !filename.includes('.min.js')) {
-      const code = fs.readFileSync(filename, 'utf-8')
-
-      const result = UglifyJS.minify(code)
-
-      if (result.error) {
-        callback(Error('Error minifying file: ' + path.relative(wwwDistDir, filename) + '.\n' + result.error))
-        console.error(result)
-        return
-      } else {
-        console.log(`${twoSpaces + twoSpaces}${platform.name}:${path.relative(wwwDistDir, filename)}`)
-        fs.writeFileSync(filename, result.code, 'utf8')
-      }
+    // an empty string is a valid result, e.g. for a file with only comments
+    if (typeof result !== 'string') {
+      throw Error(`Error minifying file ${relativeName}: no result`)
     }
-    next()
-  })
-
-  walker.on('errors', function (root, nodeStatsArray, next) {
-    callback(Error('There was an error with' + nodeStatsArray.name))
-  })
-
-  walker.on('end', function () {
-    callback()
-  })
+    fs.writeFileSync(filename, result, 'utf8')
+    console.log(`${twoSpaces + twoSpaces}${platform.name}:${relativeName}`)
+  }))
 }
 
-// minifies all css files on the client side, namely on the build/css/ directory,
-// i.e., these are CSS files that will be sent from the server to the client
-function processCSSFiles (platform, callback) {
-  const wwwDistDir = platform.path
-  const walker = walk.walk(path.join(wwwDistDir, 'css')) // dir to walk into
+function processJSFiles (platform) {
+  const files = listFiles(path.join(platform.path, 'js'),
+    (name) => name.endsWith('.js') && !name.endsWith('.min.js'))
 
-  walker.on('file', function (root, fileStats, next) {
-    const filename = path.join(root, fileStats.name)
-
-    if (filename.includes('.css') && !filename.includes('.min.css')) {
-      const code = fs.readFileSync(filename, 'utf-8')
-      const result = uglifycss.processString(code)
-
-      if (!result) {
-        callback(Error('Error minifying file: ' + filename + '.\n'))
-        return
-      } else {
-        console.log(`${twoSpaces + twoSpaces}${platform.name}:${path.relative(wwwDistDir, filename)}`)
-        fs.writeFileSync(filename, result, 'utf8')
-      }
-    }
-    next()
-  })
-
-  walker.on('errors', function (root, nodeStatsArray, next) {
-    callback(Error('There was an error with' + nodeStatsArray.name))
-  })
-
-  walker.on('end', function () {
-    callback()
-  })
+  return minifyFilesInPlace(platform, files, async (code) => (await minifyJS(code)).code)
 }
 
-// minifies all html handlebars templates .hbs files on the client side,
-// namely on the build/views/ directory,
-// i.e., these are handlebars .hbs files that will be rendered as HTML files
-// and then sent from the server to the client/browser
-function processHTMLfiles (platform, callback) {
-  const wwwDistDir = platform.path
-  const walker = walk.walk(wwwDistDir) // dir to walk into
-  walker.on('file', function (root, fileStats, next) {
-    const filename = path.join(root, fileStats.name)
+function processCSSFiles (platform) {
+  const files = listFiles(path.join(platform.path, 'css'),
+    (name) => name.endsWith('.css') && !name.endsWith('.min.css'))
 
-    if (getFileExtension(filename) === 'html') {
-      const code = fs.readFileSync(filename, 'utf-8')
-
-      const result = minifyHTML(code, {
-        ignoreCustomFragments: [
-          /<%[\s\S]*?%>/, // ignore default fragments
-          /<\?[\s\S]*?\?>/
-        ],
-        collapseWhitespace: true, // collapse white space that contributes to text nodes in a document tree
-        removeComments: true, // strip HTML comments
-        removeOptionalTags: true, // remove optional tags http://perfectionkills.com/experimenting-with-html-minifier/#remove_optional_tags
-        caseSensitive: true // treat attributes in case sensitive manner (useful for custom HTML tags)
-      })
-
-      if (!result) {
-        callback(Error('Error minifying file: ' + filename + '.\n'))
-        return
-      } else {
-        console.log(`${twoSpaces + twoSpaces}${platform.name}:${path.relative(wwwDistDir, filename)}`)
-        fs.writeFileSync(filename, result, 'utf8')
-      }
-    }
-    next()
-  })
-
-  walker.on('errors', function (root, nodeStatsArray, next) {
-    callback(Error('There was an error with' + nodeStatsArray.name))
-  })
-
-  walker.on('end', function () {
-    callback()
-  })
+  return minifyFilesInPlace(platform, files, (code) => uglifycss.processString(code))
 }
 
-function getFileExtension (fileName) {
-  return fileName.split('.').pop()
+function processHTMLFiles (platform) {
+  const files = listFiles(platform.path, (name) => name.endsWith('.html'))
+
+  return minifyFilesInPlace(platform, files, (code) => minifyHTML(code, {
+    ignoreCustomFragments: [
+      /<%[\s\S]*?%>/, // ignore default fragments
+      /<\?[\s\S]*?\?>/
+    ],
+    collapseWhitespace: true, // collapse white space that contributes to text nodes in a document tree
+    removeComments: true, // strip HTML comments
+    removeOptionalTags: true, // remove optional tags http://perfectionkills.com/experimenting-with-html-minifier/#remove_optional_tags
+    caseSensitive: true, // treat attributes in case sensitive manner (useful for custom HTML tags)
+    minifyCSS: false, // CSS files are minified separately
+    minifyJS: false // JS files are minified separately
+  }))
 }

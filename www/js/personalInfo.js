@@ -70,7 +70,7 @@ app.personalInfo = (function (thisModule) {
     name = name.replace(/\s\s+/g, ' ')
 
     // trims leading and trailing spaces
-    name = $.trim(name)
+    name = name.trim()
 
     // gets the number of words / names
     const name_array = name.split(' ')
@@ -153,7 +153,7 @@ app.personalInfo = (function (thisModule) {
       if (value.length < 8) { // length of 0000-000
         return value.toUpperCase().replace(/[^0-9]/g, '').replace(/(.{4})/g, '$1\u2013')
       } else {
-        return value.toUpperCase().substr(0, 7) + value.toUpperCase().substr(7, 8).replace(/[^0-9]/g, '')
+        return value.toUpperCase().slice(0, 7) + value.toUpperCase().slice(7, 15).replace(/[^0-9]/g, '')
       }
     })
   })
@@ -162,7 +162,7 @@ app.personalInfo = (function (thisModule) {
   function isPostalCodeOK () {
     let plate_str = $('#postal_code').val()
 
-    plate_str = $.trim(plate_str)
+    plate_str = plate_str.trim()
 
     if (plate_str.length !== 8) {
       return false

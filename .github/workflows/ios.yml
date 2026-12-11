@@ -25,16 +25,11 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
-    - uses: actions/setup-java@v5
-      with:
-        distribution: 'temurin' # See 'Supported distributions' for available options
-        java-version: '17'
-    - name: Install Apache Cordova
-      run: npm install -g cordova
-    - name: Add iOS Platform
-      run: | 
-        cordova platform rm android
-        cordova platform add ios
+    - run: npm ci
     - run: npm test
+    - name: Add iOS Platform
+      run: |
+        npx cordova platform rm android
+        npx cordova platform add ios
     - name: Building APP
-      run: cordova build ios --release
+      run: npx cordova build ios --release

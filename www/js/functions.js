@@ -78,16 +78,6 @@ app.functions = (function (thisModule) {
     return newArray
   }
 
-  function clearCache () {
-    // clear cache, important, ex: otherwise the images get messed if loaded again
-    window.CacheClear(function (result) {
-      console.debug('cache cleared:' + result)
-    },
-    function (err) {
-      console.debug('cache cleared error:' + err)
-    })
-  }
-
   function isThisAndroid () {
     return device.platform.toLowerCase() === 'android'
   }
@@ -101,21 +91,17 @@ app.functions = (function (thisModule) {
       return imgUR
     }
 
-    // the string is of the type "/path/to/dest"
-    if (!imgUR.includes('://')) {
-      return 'file://' + imgUR
-    } else {
-      // it does include some protocol blabla://
-      // replace by file://
-      return 'file://' + imgUR.split('://')[1]
-    }
+    // cordova-plugin-camera >= 8 already returns URIs such as file://... or content://...
+    // (content:// for photos picked from the gallery), which must be kept as they are.
+    // A raw path like "/path/to/dest" (older plugin versions) gets the file:// scheme.
+    return imgUR.includes('://') ? imgUR : 'file://' + imgUR
   }
 
   function setDebugValues () {
     $('#plate').val('00\u2013XX\u201300')
     $('#carmake').val('Opel')
     $('#carmodel').val('Corsa')
-    $('#penalties').val('bicicletas')
+    $('#penalties').val(['bicicletas']).trigger('change')
   }
 
   /* === Public methods to be returned === */
@@ -125,7 +111,6 @@ app.functions = (function (thisModule) {
   thisModule.pad = pad
   thisModule.cleanArray = cleanArray
   thisModule.updateDateAndTime = updateDateAndTime
-  thisModule.clearCache = clearCache
   thisModule.isThisAndroid = isThisAndroid
   thisModule.isThis_iOS = isThis_iOS
   thisModule.adaptURItoAndroid = adaptURItoAndroid

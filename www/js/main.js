@@ -48,8 +48,6 @@ app.main = (function (thisModule) {
     document.addEventListener('online', onOnline, false)
     document.addEventListener('resume', onResume, false)
 
-    window.screen.orientation.lock('portrait')
-
     cordova.plugins.IsDebug.getIsDebug(function (isDebug) {
       // in release mode the app is not debuggable (in chrome), thus I may stil want to debug with DEBUG=false
       // but in release mode I want to be sure that DEBUG is always false
@@ -88,8 +86,6 @@ app.main = (function (thisModule) {
     // for the plugin cordova-plugin-inappbrowser
     window.open = cordova.InAppBrowser.open
 
-    $.fn.selectpicker.Constructor.BootstrapVersion = '4'
-
     app.form.init()
     app.sidebar.init()
     app.functions.addFunctionsToPlugins()
@@ -125,20 +121,6 @@ app.main = (function (thisModule) {
     if (!DEBUG) {
       requestUserAppEvaluation()
     }
-
-    // define Promise.allSettled when not available
-    Promise.allSettled = Promise.allSettled || ((promises) => Promise.all(
-      promises.map(p => p
-        .then(value => ({
-          status: 'fulfilled',
-          value
-        }))
-        .catch(reason => ({
-          status: 'rejected',
-          reason
-        }))
-      )
-    ))
   }
 
   // ##############################################################################################################
@@ -187,7 +169,7 @@ app.main = (function (thisModule) {
               {
                 text: 'Avaliar na Play Store',
                 theme: 'green',
-                class: 'jButtonAlert',
+                class: 'ja_btn ja_btn_green jButtonAlert',
                 onClick: function () {
                   window.localStorage.setItem('didUserAlreadyClickedToEvaluatedApp', 'true')
                   cordova.InAppBrowser.open(thisModule.urls.androidApps.thisApp, '_system')
@@ -248,7 +230,7 @@ app.main = (function (thisModule) {
           {
             text: '<b>Usar</b> Chave Móvel Digital',
             theme: 'green',
-            class: 'jButtonAlert',
+            class: 'ja_btn ja_btn_green jButtonAlert',
             onClick: function () {
               app.authentication.startAuthenticationWithSystemBrowser()
             }
@@ -256,7 +238,7 @@ app.main = (function (thisModule) {
           {
             text: '<b>Não usar</b> Chave Móvel Digital',
             theme: 'green',
-            class: 'jButtonAlert',
+            class: 'ja_btn ja_btn_green jButtonAlert',
             onClick: sendMailMessageWithoutCMD
           }
         ]
