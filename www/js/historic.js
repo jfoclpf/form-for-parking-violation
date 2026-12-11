@@ -106,9 +106,9 @@ app.historic = (function (thisModule) {
               ${app.penalties.getData(el.base_legal, 'shortDescription')}
             </div>
             <div class="col">
-              <button aria-label="Reenviar ocorrência" class="btn btn-primary btn-sm m-1 history-refresh-button" data-index="${i}"><i class="fa fa-refresh"></i></button>
-              <button aria-label="Marcar ocorrência como tratada" class="btn btn-primary btn-sm m-1 history-check-button" data-index="${i}"><i class="fa fa-check"></i></button>
-              <button aria-label="Apagar ocorrência" class="btn btn-danger btn-sm m-1 history-delete-button" data-index="${i}"><i class="fa fa-trash"></i></button>
+              <button aria-label="Reenviar ocorrência" class="btn btn-primary btn-sm m-1 history-refresh-button" data-index="${i}"><i class="fa-solid fa-arrows-rotate"></i></button>
+              <button aria-label="Marcar ocorrência como tratada" class="btn btn-primary btn-sm m-1 history-check-button" data-index="${i}"><i class="fa-solid fa-check"></i></button>
+              <button aria-label="Apagar ocorrência" class="btn btn-danger btn-sm m-1 history-delete-button" data-index="${i}"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
           <div class="row">
@@ -149,7 +149,7 @@ app.historic = (function (thisModule) {
           {
             text: 'Sim',
             theme: 'green',
-            class: 'ja_button_with_icon',
+            class: 'ja_btn ja_btn_green ja_button_with_icon',
             onClick: function () {
               sendReminderEmail(historicData[i])
             }
@@ -157,7 +157,7 @@ app.historic = (function (thisModule) {
           {
             text: 'Não',
             theme: 'green',
-            class: 'ja_button_with_icon'
+            class: 'ja_btn ja_btn_green ja_button_with_icon'
           }
         ]
       })
@@ -180,7 +180,7 @@ app.historic = (function (thisModule) {
             {
               text: 'Sim',
               theme: 'green',
-              class: 'ja_button_with_icon',
+              class: 'ja_btn ja_btn_green ja_button_with_icon',
               onClick: function () {
                 $thisButton.siblings('.history-refresh-button').hide()
                 $thisButton.removeClass('btn-primary').addClass('btn-success')
@@ -190,7 +190,7 @@ app.historic = (function (thisModule) {
             {
               text: 'Não',
               theme: 'green',
-              class: 'ja_button_with_icon'
+              class: 'ja_btn ja_btn_green ja_button_with_icon'
             }
           ]
         })
@@ -204,7 +204,7 @@ app.historic = (function (thisModule) {
             {
               text: 'Sim',
               theme: 'green',
-              class: 'ja_button_with_icon',
+              class: 'ja_btn ja_btn_green ja_button_with_icon',
               onClick: function () {
                 $thisButton.siblings('.history-refresh-button').show()
                 $thisButton.removeClass('btn-success').addClass('btn-primary')
@@ -214,7 +214,7 @@ app.historic = (function (thisModule) {
             {
               text: 'Não',
               theme: 'green',
-              class: 'ja_button_with_icon'
+              class: 'ja_btn ja_btn_green ja_button_with_icon'
             }
           ]
         })
@@ -237,7 +237,7 @@ app.historic = (function (thisModule) {
           {
             text: 'Sim',
             theme: 'red',
-            class: 'ja_button_with_icon',
+            class: 'ja_btn ja_btn_red ja_button_with_icon',
             onClick: function () {
               app.dbServerLink.setEntryInDbAsDeleted(historicData[i], 'user', (err) => {
                 if (!err) {
@@ -252,7 +252,7 @@ app.historic = (function (thisModule) {
           {
             text: 'Não',
             theme: 'green',
-            class: 'ja_button_with_icon'
+            class: 'ja_btn ja_btn_green ja_button_with_icon'
           }
         ]
       })

@@ -167,7 +167,7 @@ app.authentication = (function (thisModule) {
         btns: [{
           text: 'Avançar',
           theme: 'green',
-          class: 'jButtonAlert',
+          class: 'ja_btn ja_btn_green jButtonAlert',
           onClick: function () {
             window.plugins.socialsharing.shareWithOptions({
               message: 'PDF para Denúncia de Estacionamento',
@@ -235,7 +235,7 @@ app.authentication = (function (thisModule) {
       btns: [{
         text: 'Avançar',
         theme: 'green',
-        class: 'jButtonAlert',
+        class: 'ja_btn ja_btn_green jButtonAlert',
         onClick: function () {
           cordova.InAppBrowser.open(app.main.urls.Chave_Movel_Digital.assinar_pdf, '_system')
           leftAppToSignPdf = true
@@ -269,7 +269,7 @@ app.authentication = (function (thisModule) {
         {
           text: 'Sim',
           theme: 'green',
-          class: 'jButtonAlert',
+          class: 'ja_btn ja_btn_green jButtonAlert',
           onClick: function () {
             $.jAlert({
               title: 'Envio do PDF digitalmente assinado',
@@ -279,7 +279,7 @@ app.authentication = (function (thisModule) {
                 {
                   text: 'Avançar',
                   theme: 'green',
-                  class: 'jButtonAlert',
+                  class: 'ja_btn ja_btn_green jButtonAlert',
                   onClick: sendMailMessageWithCMD // CMD -> Chave Móvel Digital
                 }
               ]
@@ -290,7 +290,7 @@ app.authentication = (function (thisModule) {
           text: 'Não, mas quero tentar novamente',
           theme: 'green',
           closeAlert: false,
-          class: 'jButtonAlert',
+          class: 'ja_btn ja_btn_green jButtonAlert',
           onClick: function () {
             leftAppToSignPdf = false
             // Opens in the system's default web browser
@@ -300,7 +300,7 @@ app.authentication = (function (thisModule) {
         {
           text: 'Não, mas quero enviar sem Chave Móvel Digital',
           theme: 'green',
-          class: 'jButtonAlert',
+          class: 'ja_btn ja_btn_green jButtonAlert',
           onClick: function () {
             app.main.sendMailMessageWithoutCMD() // CMD -> Chave Móvel Digital
             leftAppToSignPdf = false

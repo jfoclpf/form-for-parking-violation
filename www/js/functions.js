@@ -101,7 +101,7 @@ app.functions = (function (thisModule) {
     $('#plate').val('00\u2013XX\u201300')
     $('#carmake').val('Opel')
     $('#carmodel').val('Corsa')
-    $('#penalties').val('bicicletas')
+    $('#penalties').val(['bicicletas']).trigger('change')
   }
 
   /* === Public methods to be returned === */

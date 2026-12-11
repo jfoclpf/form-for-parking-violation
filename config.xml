@@ -28,7 +28,7 @@
   <hook src="hooks/copyCredentials.js" type="before_prepare"/>
   <hook src="hooks/convertHbsToHtml.js" type="after_prepare"/>
   <hook src="hooks/minifyFiles.js" type="after_prepare"/>
-  <hook src="node_modules/cordova-import-npm/scripts/importNpmPackages.js" type="before_prepare"/>
+  <hook src="hooks/importNpmFiles.js" type="before_prepare"/>
   <platform name="android">
     <preference name="android-minSdkVersion" value="23"/>
     <preference name="android-targetSdkVersion" value="36"/>

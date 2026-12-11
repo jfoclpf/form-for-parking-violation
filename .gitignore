@@ -12,9 +12,11 @@ plugins/
 # res
 **/resources/signing
 
+# files imported from npm packages on `cordova prepare`, see npmFilesToImport.json
 www/js/res/*
 !www/js/res/car-list.js
-!www/js/res/jquery-ui.min.js
+www/css/res/*
+!www/css/res/images/
 
 # where the build script stores the apk
 dist/formParkingViolation.*

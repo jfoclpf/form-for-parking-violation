@@ -86,8 +86,6 @@ app.main = (function (thisModule) {
     // for the plugin cordova-plugin-inappbrowser
     window.open = cordova.InAppBrowser.open
 
-    $.fn.selectpicker.Constructor.BootstrapVersion = '4'
-
     app.form.init()
     app.sidebar.init()
     app.functions.addFunctionsToPlugins()
@@ -171,7 +169,7 @@ app.main = (function (thisModule) {
               {
                 text: 'Avaliar na Play Store',
                 theme: 'green',
-                class: 'jButtonAlert',
+                class: 'ja_btn ja_btn_green jButtonAlert',
                 onClick: function () {
                   window.localStorage.setItem('didUserAlreadyClickedToEvaluatedApp', 'true')
                   cordova.InAppBrowser.open(thisModule.urls.androidApps.thisApp, '_system')
@@ -232,7 +230,7 @@ app.main = (function (thisModule) {
           {
             text: '<b>Usar</b> Chave Móvel Digital',
             theme: 'green',
-            class: 'jButtonAlert',
+            class: 'ja_btn ja_btn_green jButtonAlert',
             onClick: function () {
               app.authentication.startAuthenticationWithSystemBrowser()
             }
@@ -240,7 +238,7 @@ app.main = (function (thisModule) {
           {
             text: '<b>Não usar</b> Chave Móvel Digital',
             theme: 'green',
-            class: 'jButtonAlert',
+            class: 'ja_btn ja_btn_green jButtonAlert',
             onClick: sendMailMessageWithoutCMD
           }
         ]

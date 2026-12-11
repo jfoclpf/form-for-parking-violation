@@ -136,7 +136,7 @@ a[aria-expanded="true"] {
   margin-left: 2vh;
 }
 
-a[data-toggle="collapse"] {
+a[data-bs-toggle="collapse"] {
     position: relative;
 }
 

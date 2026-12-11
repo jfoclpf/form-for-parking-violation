@@ -18,27 +18,21 @@ app.penalties = (function (thisModule) {
 
       // populates select with options from penalties.json
       for (const key of Object.keys(penalties)) {
-        $('#penalties').append(
-          `<option label="${penalties[key].select}" value="${key}">` +
-            `${penalties[key].select}` +
-          '</option>'
-        )
-        if (app.functions.isThis_iOS()) {
-          $('#penalties').append('<optgroup label=""></optgroup>')
-        }
+        $('#penalties').append($('<option>').val(key).text(penalties[key].select))
       }
 
-      $('#penalties').selectpicker()
-      // add some css attributes to selectpicker
-      $('[data-id="penalties"]')
-        .css({
-          'white-space': 'normal',
-          'background-color': 'white',
-          border: '1px solid #ced4da'
-        })
+      // the closed native multiple select only shows a count, so list the selected penalties below it
+      $('#penalties').on('change', updateSummary)
+      updateSummary()
 
       callback()
     })
+  }
+
+  function updateSummary () {
+    const selected = $('#penalties').val() || []
+    const text = selected.map(key => penalties[key].select).join('; ')
+    $('#penalties_summary').text(text || 'Nenhuma selecionada')
   }
 
   function getPenalties () {

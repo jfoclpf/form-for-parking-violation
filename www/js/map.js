@@ -227,7 +227,7 @@ app.map = (function (thisModule) {
         // an admin is able to mark an entry in the db as deleted
         if (isCurrentUserAnAdmin) {
           htmlInfoContent += '<hr><b>Opções de administrador</b><br><br>' +
-            `<button type="button" class="btn btn-primary btn-sm m-1" onclick="app.map.setEntryInDbAsDeletedByAdmin('${encodeURIComponent(JSON.stringify(el))}')"><i class="fa fa-trash"></i></button><br><br>`
+            `<button type="button" class="btn btn-primary btn-sm m-1" onclick="app.map.setEntryInDbAsDeletedByAdmin('${encodeURIComponent(JSON.stringify(el))}')"><i class="fa-solid fa-trash"></i></button><br><br>`
         }
 
         const popup = L.popup({ closeOnClick: false, autoClose: false, autoPan: true, maxHeight: 400 })

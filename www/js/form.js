@@ -248,15 +248,15 @@ app.form = (function (thisModule) {
       content: '<b>Método de obtenção da foto:</b>',
       btns: [
         {
-          text: '<i class="fa fa-camera" aria-hidden="true"></i>',
+          text: '<i class="fa-solid fa-camera" aria-hidden="true"></i>',
           theme: 'green',
-          class: 'ja_button_with_icon',
+          class: 'ja_btn ja_btn_green ja_button_with_icon',
           onClick: function () { app.photos.getPhoto(num, 'camera', callback) }
         },
         {
-          text: '<i class="fa fa-folder" aria-hidden="true"></i>',
+          text: '<i class="fa-solid fa-folder" aria-hidden="true"></i>',
           theme: 'green',
-          class: 'ja_button_with_icon',
+          class: 'ja_btn ja_btn_green ja_button_with_icon',
           onClick: function () { app.photos.getPhoto(num, 'library', callback) }
         }
       ]
@@ -278,14 +278,14 @@ app.form = (function (thisModule) {
     app.photos.removeImage(num)
 
     $(this).hide()
-    $('#addImg_' + num).html('<i class="fa fa-plus"></i>')
+    $('#addImg_' + num).html('<i class="fa-solid fa-plus"></i>')
 
     updateImgContainers()
   })
 
   function displayImage (imgUri, imgNmbr) {
     // show button to edit/add photo and button to remove photo
-    $('#addImg_' + imgNmbr.toString()).html('<i class="fa fa-edit"></i>')
+    $('#addImg_' + imgNmbr.toString()).html('<i class="fa-solid fa-pen-to-square"></i>')
     $('#remImg_' + imgNmbr.toString()).show()
 
     const imgId = 'myImg_' + imgNmbr.toString()

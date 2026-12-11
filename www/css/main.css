@@ -2,6 +2,15 @@ h1 {
   text-align: center
 }
 
+/* keep the heading sizes of Bootstrap 4, Bootstrap 5 makes them smaller on small screens */
+h3, .h3 {
+  font-size: 1.75rem;
+}
+
+h4, .h4 {
+  font-size: 1.5rem;
+}
+
 select {
   max-width: 500px;
 }
