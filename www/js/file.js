@@ -315,8 +315,10 @@ app.file = (function (thisModule) {
     // generate filename for resized image
     const uriAdapted = adaptFilenameFromUri(imageUri) // 'file://path/to/photo.jpg?123' => 'file://path/to/photo123.jpg'
     const fileName = getFilenameFromURL(uriAdapted)[1] // 'file://path/to/photo123.jpg' => 'photo123.jpg'
-    const fileNameWithoutExtension = fileName.split('.').slice(0, -1).join('.') // 'photo123'
-    const extension = getExtensionFromURL(fileName) // 'jpg'
+    // content:// URIs from the gallery have no extension, ex: 'content://media/external/images/media/123'
+    const hasExtension = fileName.includes('.')
+    const fileNameWithoutExtension = hasExtension ? fileName.split('.').slice(0, -1).join('.') : fileName // 'photo123'
+    const extension = hasExtension ? getExtensionFromURL(fileName) : 'jpg' // 'jpg'
     const fileNameResized = fileNameWithoutExtension + '_resized' + '.' + extension // 'photo123_resized.jpg'
     console.log('fileNameResized:', fileNameResized)
 

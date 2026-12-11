@@ -101,14 +101,10 @@ app.functions = (function (thisModule) {
       return imgUR
     }
 
-    // the string is of the type "/path/to/dest"
-    if (!imgUR.includes('://')) {
-      return 'file://' + imgUR
-    } else {
-      // it does include some protocol blabla://
-      // replace by file://
-      return 'file://' + imgUR.split('://')[1]
-    }
+    // cordova-plugin-camera >= 8 already returns URIs such as file://... or content://...
+    // (content:// for photos picked from the gallery), which must be kept as they are.
+    // A raw path like "/path/to/dest" (older plugin versions) gets the file:// scheme.
+    return imgUR.includes('://') ? imgUR : 'file://' + imgUR
   }
 
   function setDebugValues () {

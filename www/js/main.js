@@ -48,8 +48,6 @@ app.main = (function (thisModule) {
     document.addEventListener('online', onOnline, false)
     document.addEventListener('resume', onResume, false)
 
-    window.screen.orientation.lock('portrait')
-
     cordova.plugins.IsDebug.getIsDebug(function (isDebug) {
       // in release mode the app is not debuggable (in chrome), thus I may stil want to debug with DEBUG=false
       // but in release mode I want to be sure that DEBUG is always false

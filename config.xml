@@ -19,16 +19,12 @@
   <allow-intent href="http://*/*"/>
   <allow-intent href="https://*/*"/>
   <preference name="OverrideUserAgent" value="APP/com.form.parking.violation"/>
-  <preference name="windows-target-version" value="10.0"/>
-  <preference name="windows-phone-target-version" value="10.0"/>
+  <preference name="Orientation" value="portrait"/>
   <preference name="iosExtraFilesystems" value="library,library-nosync,documents,documents-nosync,cache,bundle"/>
   <preference name="AndroidExtraFilesystems" value="files,files-external,documents,sdcard,cache,cache-external,assets"/>
   <preference name="StatusBarOverlaysWebView" value="false"/>
   <preference name="StatusBarBackgroundColor" value="#FFFFFF"/>
   <preference name="StatusBarStyle" value="blacktranslucent"/>
-  <preference name="AndroidXEnabled" value="true"/>
-  <preference name="SplashMaintainAspectRatio" value="true"/>
-  <preference name="SplashShowOnlyFirstTime" value="true"/>
   <hook src="hooks/copyCredentials.js" type="before_prepare"/>
   <hook src="hooks/convertHbsToHtml.js" type="after_prepare"/>
   <hook src="hooks/minifyFiles.js" type="after_prepare"/>
