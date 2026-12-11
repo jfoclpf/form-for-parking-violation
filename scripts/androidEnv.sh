@@ -1,6 +1,6 @@
 #!/bin/bash
 # Shared environment for the Android build scripts.
-# Uses ANDROID_HOME (or ANDROID_SDK_ROOT) and JAVA_HOME from your environment, see README for the setup.
+# Uses ANDROID_HOME (or ANDROID_SDK_ROOT) and JAVA_HOME (JDK 17) from your environment.
 
 ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}
 if [ -z "$ANDROID_HOME" ]; then
