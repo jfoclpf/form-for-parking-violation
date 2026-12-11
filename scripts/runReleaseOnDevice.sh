@@ -1,14 +1,9 @@
 #!/bin/bash
 
-export JAVA_HOME=/usr/lib/jvm/java-1.21.0-openjdk-amd64/
-export ANDROID_SDK_ROOT=/usr/lib/android-sdk
-export PATH=${PATH}:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools
+source "${0%/*}/androidEnv.sh"
 
 cd "${0%/*}" # directory of the script
 cd ..        # root directory of the project
-
-# extract $PASS
-source keys/keyPassword
 
 #adb kill-server
 #adb start-server
@@ -21,6 +16,6 @@ adb uninstall com.form.parking.violation
 # extract $PASS
 source keys/keyPassword
 
-cordova clean
+npx cordova clean
 
-cordova run android --release -- --keystore=keys/autocosts.keystore --storePassword=$PASS --alias=autocosts --password=$PASS --packageType=apk
+npx cordova run android --release -- --keystore=keys/autocosts.keystore --storePassword=$PASS --alias=autocosts --password=$PASS --packageType=apk

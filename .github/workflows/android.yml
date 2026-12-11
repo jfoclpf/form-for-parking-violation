@@ -1,5 +1,3 @@
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
-
 name: android
 
 on:
@@ -9,65 +7,29 @@ on:
   pull_request:
     branches: [ master ]
 
-env:
-  JAVA_HOME: /usr/lib/jvm/java-1.17.0-openjdk-amd64
-  ANDROID_HOME: /usr/local/lib/android/sdk
-  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
 jobs:
   android:
-    strategy:
-      matrix:
-        platform: [ubuntu-24.04]
-        node-version: [22]
-        
-    runs-on: ${{ matrix.platform }}
+    runs-on: ubuntu-24.04
 
     steps:
     - uses: actions/checkout@v6
-    - name: Use Node.js ${{ matrix.node-version }}
+    - name: Use Node.js 22
       uses: actions/setup-node@v6
       with:
-        node-version: ${{ matrix.node-version }}
+        node-version: 22
         cache: 'npm'
-    - name: Installing Java 17
+    - name: Use Java 17
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+    - name: Install Android SDK packages
       run: |
-        sudo apt update -y
-        sudo apt install openjdk-17-jdk openjdk-17-jre -y
-    - name: Forcing the use of Java 17
-      run: | 
-        java -version
-        sudo update-java-alternatives -l || echo OK
-        sudo update-java-alternatives -s $(sudo update-java-alternatives -l | grep '1\.17' | cut -d " " -f1) || echo OK
-        java -version
-    - name: Install Android SDK
-      run: |
-        sudo apt install android-sdk -y
-    - name: List installed SDKs
-      run: |
-        /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --version
-        /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list_installed
-        /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "build-tools;36.0.0"
-    - name: List SDK dir and cp D8s to DXs
-      run: |
-        ls -la /usr/local/lib/android/sdk/build-tools/
-        cd /usr/local/lib/android/sdk/build-tools/
-        for DIR in */; do 
-          if [ -f "${DIR}d8" ]; then echo "copying ${DIR}d8 to ${DIR}dx"; cp ${DIR}d8 ${DIR}dx; fi
-          if [ -f "${DIR}lib/d8.jar" ]; then echo "copying ${DIR}lib/d8.jar to ${DIR}lib/dx.jar"; cp ${DIR}lib/d8.jar ${DIR}lib/dx.jar; fi
-        done
-        for DIR in */; do ls -l ${DIR}d*; done
-    - name: Install Gradle
-      run: sudo apt install gradle -y
-    - name: echo PATH
-      run: echo "${PATH//:/$'\n'}"    
-    - name: Install Apache Cordova
-      run: npm install -g cordova
-    - name: Add Android Platform
-      run: |
-        rm -rf platforms/android
-        cordova platform add android
-    - run: cordova info
+        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+    - run: npm ci
     - run: npm test
+    - name: Add Android Platform
+      run: npx cordova platform add android
+    - run: npx cordova info
     - name: Building APK
-      run: cordova build android --release
+      run: npx cordova build android --release

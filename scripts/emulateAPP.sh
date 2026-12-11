@@ -1,24 +1,16 @@
 #!/bin/bash
+# usage: scripts/emulateAPP.sh [emulator target name]
 
-export PATH=$PATH:/usr/local/android-sdk/tools
-export PATH=$PATH:/usr/local/android-sdk/tools/bin
-export PATH=$PATH:/usr/local/android-sdk
-export PATH=$PATH:/usr/local/android-sdk/platform-tools
-export PATH=$PATH:/usr/local/android-sdk/build-tools
-export JAVA_HOME=/usr/lib/jvm/java-1.11.0-openjdk-amd64/
-export ANDROID_SDK_ROOT=/usr/lib/android-sdk
+source "${0%/*}/androidEnv.sh"
 
-cd "${0%/*}"
+cd "${0%/*}" # directory of the script
+cd ..        # root directory of the project
 
+npx cordova build android
 
-cordova build
-
-if [ -z "$1" ] 
+if [ -z "$1" ]
 then
-    cordova emulate --target=avd android
+    npx cordova emulate android
 else
-    cordova emulate --target=$1 android
+    npx cordova emulate --target="$1" android
 fi
-
-
-

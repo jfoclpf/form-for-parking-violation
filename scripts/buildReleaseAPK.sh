@@ -1,8 +1,6 @@
 #!/bin/bash
 
-export JAVA_HOME=/usr/lib/jvm/java-1.11.0-openjdk-amd64/
-export ANDROID_SDK_ROOT=/usr/lib/android-sdk
-export PATH=${PATH}:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools
+source "${0%/*}/androidEnv.sh"
 
 cd "${0%/*}" # directory of the script
 cd ..        # root directory of the project
@@ -10,9 +8,9 @@ cd ..        # root directory of the project
 # extract $PASS
 source keys/keyPassword
 
-cordova clean
+npx cordova clean
 
-cordova build --release android -- --packageType=apk
+npx cordova build --release android -- --packageType=apk
 
 cp keys/autocosts.keystore platforms/android/app/build/outputs/apk/release/
 cd platforms/android/app/build/outputs/apk/release/
