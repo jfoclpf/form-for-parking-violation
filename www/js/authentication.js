@@ -177,7 +177,7 @@ app.authentication = (function (thisModule) {
             (res) => {
               console.log('Share completed', res)
               // tries to find the app name with which the pdf file was shared/downloaded
-              app.file.getFileContent(cordova.file.applicationDirectory + 'www/js/res/google-app-ids.json', 'text', (err, googleAppIds) => {
+              app.file.getFileContent(app.file.getAppFileUrl('js/res/google-app-ids.json'), 'text', (err, googleAppIds) => {
                 if (err) {
                   console.error('Error geting google-app-ids.json', err)
                   return

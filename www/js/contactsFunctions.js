@@ -143,17 +143,10 @@ app.contactsFunctions = (function (thisModule) {
       return false
     }
 
-    string1 = $.trim(string1)
-    string1 = string1.toLowerCase()
-    string2 = $.trim(string2)
-    string2 = string2.toLowerCase()
+    string1 = string1.trim().toLowerCase()
+    string2 = string2.trim().toLowerCase()
 
-    // indexOf returns -1 when one string doesn't contain the other
-    if (string1.indexOf(string2) !== -1 || string2.indexOf(string1) !== -1) {
-      return true
-    } else {
-      return false
-    }
+    return string1.includes(string2) || string2.includes(string1)
   }
 
   function getEmailOfCurrentSelectedAuthority () {

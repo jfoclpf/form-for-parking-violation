@@ -256,7 +256,7 @@ app.photos = (function (thisModule) {
   }
 
   function getOCRcarPlate (imageUri, success, error) {
-    if (textocr && typeof textocr.recText === 'function') {
+    if (typeof textocr !== 'undefined' && typeof textocr.recText === 'function') {
       textocr.recText(0, imageUri,
         function (recognizedTextObj) {
           console.debug(recognizedTextObj)
@@ -352,15 +352,15 @@ app.photos = (function (thisModule) {
 
     // date yearmonthday
     let n = fileURI.search(/[2][0][0-9][0-9](1[0-2]|0[1-9])([0][1-9]|[1,2][0-9]|3[0,1])/)
-    const year = fileURI.substr(n, 4)
-    const month = fileURI.substr(n + 4, 2)
-    const day = fileURI.substr(n + 6, 2)
+    const year = fileURI.slice(n, n + 4)
+    const month = fileURI.slice(n + 4, n + 6)
+    const day = fileURI.slice(n + 6, n + 8)
 
     // hourminutes
     const newstring = fileURI.substring(0, n) + fileURI.substring(n + 8)
     n = newstring.search(/[0,1,2][0-9][0-5][0-9]/)
-    const hour = newstring.substr(n, 2)
-    const minute = newstring.substr(n + 2, 2)
+    const hour = newstring.slice(n, n + 2)
+    const minute = newstring.slice(n + 2, n + 4)
 
     // checks if photo date (except hour and minutes) is valid
     if (!isValidDate(year, month, day)) {
@@ -409,8 +409,9 @@ app.photos = (function (thisModule) {
 
   // checks if date is valid, ex: 30 of February is invalid
   function isValidDate (year, month, day) {
+    // year, month and day may be strings, ex: from a file name or from EXIF info
     const date = new Date(year, month - 1, day)
-    return date && (date.getMonth() + 1) === month
+    return !isNaN(date) && (date.getMonth() + 1) === Number(month)
   }
 
   function removeImage (num) {
@@ -425,6 +426,7 @@ app.photos = (function (thisModule) {
       if (err) {
         // could not resize image
         callback(imageUri, Error(err))
+        return
       }
       // return resized image
       callback(resizedImageUri)

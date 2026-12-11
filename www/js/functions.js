@@ -78,16 +78,6 @@ app.functions = (function (thisModule) {
     return newArray
   }
 
-  function clearCache () {
-    // clear cache, important, ex: otherwise the images get messed if loaded again
-    window.CacheClear(function (result) {
-      console.debug('cache cleared:' + result)
-    },
-    function (err) {
-      console.debug('cache cleared error:' + err)
-    })
-  }
-
   function isThisAndroid () {
     return device.platform.toLowerCase() === 'android'
   }
@@ -121,7 +111,6 @@ app.functions = (function (thisModule) {
   thisModule.pad = pad
   thisModule.cleanArray = cleanArray
   thisModule.updateDateAndTime = updateDateAndTime
-  thisModule.clearCache = clearCache
   thisModule.isThisAndroid = isThisAndroid
   thisModule.isThis_iOS = isThis_iOS
   thisModule.adaptURItoAndroid = adaptURItoAndroid

@@ -86,7 +86,7 @@ app.historic = (function (thisModule) {
     $('#historic').empty()
 
     if (historicData.length === 0) {
-      $('#historic').append('<center>Sem resultados</center>')
+      $('#historic').append('<div class="text-center">Sem resultados</div>')
       return
     }
 
@@ -260,7 +260,7 @@ app.historic = (function (thisModule) {
   }
 
   function sendReminderEmail (occurrence) {
-    app.file.getFileContent(cordova.file.applicationDirectory + 'www/css/res/images/loading.gif', 'dataURL',
+    app.file.getFileContent(app.file.getAppFileUrl('css/res/images/loading.gif'), 'dataURL',
       (err, dataUrlIcon) => {
         if (err) {
           console.error('Error fetching GIF www/css/res/images/loading.gif', err)
@@ -275,40 +275,29 @@ app.historic = (function (thisModule) {
 
         // download images from server to cache to attach them in email
         // DB has 4 fields for images for the same DB entry: foto1, foto2, foto3 and foto4
-        const photosDeferred = []
         console.log('start sendReminderEmail')
 
+        // resolves with the photo adapted for email attachment, or with null if it could not be downloaded
         const downloadPhoto = function (photoIndex, fullImgUrl) {
-          app.file.downloadFileAsDataURL(fullImgUrl)
-            .then(dataURL => {
-              const adaptedDataUrl = cordova.plugins.email.adaptDataUrlForAttachment(dataURL, photoIndex)
-              photosDeferred[photoIndex].resolve(adaptedDataUrl)
-            })
+          return app.file.downloadFileAsDataURL(fullImgUrl)
+            .then(dataURL => cordova.plugins.email.adaptDataUrlForAttachment(dataURL, photoIndex))
             .catch(err => {
-              if (err) {
-                console.warn(`Could not download ${fullImgUrl}`, err)
-              }
-              photosDeferred[photoIndex].resolve(null)
+              console.warn(`Could not download ${fullImgUrl}`, err)
+              return null
             })
         }
 
+        const photoDownloads = []
         for (let photoIndex = 1; photoIndex <= 4; photoIndex++) {
           if (occurrence['foto' + photoIndex]) { // if that photo index exists in the DB entry
             const fileName = occurrence['foto' + photoIndex]
             const fullImgUrl = requestImageUrl + '/' + fileName
-
-            photosDeferred[photoIndex] = $.Deferred()
-            downloadPhoto(photoIndex, fullImgUrl)
+            photoDownloads.push(downloadPhoto(photoIndex, fullImgUrl))
           }
         }
 
-        $.when(...photosDeferred).done(function (/* arguments array */) {
-          const attachments = []
-          for (let i = 0; i < arguments.length; i++) {
-            if (arguments[i]) {
-              attachments.push(arguments[i])
-            }
-          }
+        Promise.all(photoDownloads).then(function (photos) {
+          const attachments = photos.filter(Boolean)
 
           const emailSubject = `[${occurrence.carro_matricula}] na ${occurrence.data_local}, ${occurrence.data_concelho} - Inquirição sobre estado processual da denúncia de estacionamento anteriormente efetuada`
 

@@ -1,10 +1,24 @@
 /* eslint camelcase: off */
 
-/* global app, cordova, XMLHttpRequest, FileReader, Blob, FormData, fetch  */
+/* global app, cordova, device, XMLHttpRequest, FileReader, Blob, FormData, fetch  */
 
 app.file = (function (thisModule) {
-  // format: text, dataURL, arrayBuffer, binaryString
+  // URL of a file bundled with the app, relative to www/, ex: getAppFileUrl('json/penalties.json')
+  function getAppFileUrl (relativePath) {
+    if (window.device && device.platform === 'browser') {
+      // in the browser platform the app files are served over http, at the same path as index.html
+      return new URL(relativePath, window.location.href).href
+    }
+    return cordova.file.applicationDirectory + 'www/' + relativePath
+  }
+
+  // format: text, dataURL, arrayBuffer
   function getFileContent (imageUri, format, callback) {
+    if (/^https?:\/\//.test(imageUri)) {
+      getRemoteFileContent(imageUri, format, callback)
+      return
+    }
+
     window.resolveLocalFileSystemURL(imageUri, function (fileEntry) {
       fileEntry.file((file) => {
         if (!file.size) {
@@ -25,9 +39,6 @@ app.file = (function (thisModule) {
           case 'arrayBuffer':
             reader.readAsArrayBuffer(file)
             break
-          case 'binaryString':
-            reader.readAsBinaryString(file)
-            break
           case 'dataURL':
             reader.readAsDataURL(file)
             break
@@ -39,6 +50,31 @@ app.file = (function (thisModule) {
         }
       }, (err) => { callback(Error('Error on fileEntry.file ' + JSON.stringify(err))) })
     }, (err) => { callback(Error('Error on resolveLocalFileSystemURL ' + JSON.stringify(err))) })
+  }
+
+  // same as getFileContent, for files served over http(s), ex: the app files in the browser platform
+  function getRemoteFileContent (url, format, callback) {
+    fetch(url)
+      .then(res => {
+        if (!res.ok) {
+          throw Error(`HTTP ${res.status} fetching ${url}`)
+        }
+        switch (format) {
+          case 'arrayBuffer':
+            return res.arrayBuffer()
+          case 'dataURL':
+            return res.blob().then(blob => new Promise((resolve, reject) => {
+              const reader = new FileReader()
+              reader.onloadend = () => resolve(reader.result)
+              reader.onerror = () => reject(reader.error)
+              reader.readAsDataURL(blob)
+            }))
+          default:
+            return res.text()
+        }
+      })
+      .then(content => callback(null, content))
+      .catch(err => callback(err))
   }
 
   // 'file://path/to/photo.jpg?123' => 'file://path/to/photo123.jpg'
@@ -359,6 +395,7 @@ app.file = (function (thisModule) {
     })
   }
 
+  thisModule.getAppFileUrl = getAppFileUrl
   thisModule.getFileContent = getFileContent
   thisModule.listDir = listDir
   thisModule.getFilenameFromURL = getFilenameFromURL

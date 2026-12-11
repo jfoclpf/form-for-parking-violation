@@ -1,12 +1,12 @@
 /* eslint camelcase: off */
 
-/* global app, cordova, $ */
+/* global app, $ */
 
 app.penalties = (function (thisModule) {
   let penalties // Object with the several penalties
 
   function init (callback) {
-    app.file.getFileContent(cordova.file.applicationDirectory + 'www/json/penalties.json', 'text', function (err, res) {
+    app.file.getFileContent(app.file.getAppFileUrl('json/penalties.json'), 'text', function (err, res) {
       if (err) {
         console.error(err)
         return

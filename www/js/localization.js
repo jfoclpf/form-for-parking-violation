@@ -55,8 +55,11 @@ app.localization = (function (thisModule) {
     return coordinates
   }
 
+  // error is undefined when the failure did not come from navigator.geolocation (ex: device offline)
   function PositionError (error) {
-    console.error(`code: ${error.code}; message: ${error.message}`)
+    if (error) {
+      console.error(`code: ${error.code}; message: ${error.message}`)
+    }
 
     $.jAlert({
       title: 'Erro na obtenção do local da ocorrência!',
@@ -237,7 +240,7 @@ app.localization = (function (thisModule) {
 
   function populateAuthoritySelect (arrayAuthorities) {
     $('#authority').empty() // empty select options
-    $.each(arrayAuthorities, function (index, value) {
+    arrayAuthorities.forEach(function (value, index) {
       $('#authority').append(
         `<option label="${value.authorityShort + ' - ' + value.nome}" value="${index}">` +
           `${value.authorityShort + ' - ' + value.nome}` +
@@ -282,8 +285,8 @@ app.localization = (function (thisModule) {
     }
 
     toReturn = {
-      locality: $.trim(locality),
-      municipality: $.trim(municipality)
+      locality: (locality || '').trim(),
+      municipality: (municipality || '').trim()
     }
     return toReturn
   }

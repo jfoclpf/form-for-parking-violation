@@ -5,7 +5,7 @@
 
 /* eslint camelcase: off */
 /* eslint no-prototype-builtins: off */
-/* global app, device, cordova, $, performance, L, DEBUG */
+/* global app, device, $, performance, L, DEBUG */
 
 app.map = (function (thisModule) {
   const requestHistoricUrl = app.main.urls.databaseServer.requestHistoric
@@ -111,18 +111,19 @@ app.map = (function (thisModule) {
       zoom: 8,
       maxBounds: L.latLngBounds(L.latLng(43.882057, -11.030141), L.latLng(35.942436, -4.104133)), // Portugal
       zoomControl: false,
-      attributionControl: false,
+      attributionControl: true, // attribution is required by the OpenStreetMap tile usage policy
       closePopupOnClick: false
     }
 
     map = L.map('map', mapOptions)
 
     // add the OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       minZoom: 6,
-      subdomains: ['a', 'b', 'c']
+      attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map)
+    map.attributionControl.setPrefix(false)
 
     setInterval(function () {
       map.invalidateSize()
@@ -184,7 +185,7 @@ app.map = (function (thisModule) {
       }
     }
 
-    app.file.getFileContent(cordova.file.applicationDirectory + 'www/img/map_icon.png', 'dataURL', (err, res) => {
+    app.file.getFileContent(app.file.getAppFileUrl('img/map_icon.png'), 'dataURL', (err, res) => {
       if (err) {
         console.error('Error fetching map_icon', err)
       }
