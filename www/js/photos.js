@@ -20,7 +20,8 @@ app.photos = (function (thisModule) {
       throw Error('imgNmbr must be Number 1, 2, 3 or 4')
     }
 
-    if (app.functions.isThisAndroid()) {
+    // picking from the library uses the system photo picker, which needs no permission
+    if (app.functions.isThisAndroid() && type === 'camera') {
       const permissions = cordova.plugins.permissions
       permissions.checkPermission(permissions.CAMERA, function (status) {
         if (!status.hasPermission) {
